@@ -92,7 +92,7 @@ try:
     chatbot = get_chatbot()
 except YouTubeRAGError as exc:
     st.error(str(exc))
-    st.info("Create a .env file from .env.example and add your OPENAI_API_KEY.")
+    st.info("Create a .env file from .env.example and add your HUGGINGFACEHUB_API_TOKEN.")
     st.stop()
 
 with st.sidebar:

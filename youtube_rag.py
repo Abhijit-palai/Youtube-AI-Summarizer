@@ -15,8 +15,8 @@ except ImportError:  # Older LangChain installs
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_core.prompts import PromptTemplate
+from langchain_huggingface import HuggingFaceEndpoint, HuggingFaceEndpointEmbeddings
 
 
 load_dotenv()
@@ -120,56 +120,67 @@ def fetch_transcript(video_id: str, languages: Optional[Iterable[str]] = None) -
 
 class YouTubeRAGChatbot:
     def __init__(self) -> None:
-        self.chat_model = os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini")
-        self.embedding_model = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
+        self.text_model = os.getenv("HF_TEXT_MODEL", "HuggingFaceH4/zephyr-7b-beta")
+        self.embedding_model = os.getenv("HF_EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+        self.hf_token = os.getenv("HUGGINGFACEHUB_API_TOKEN") or os.getenv("HF_TOKEN")
 
-        if not os.getenv("OPENAI_API_KEY"):
-            raise YouTubeRAGError("OPENAI_API_KEY is missing. Add it to a .env file first.")
+        if not self.hf_token:
+            raise YouTubeRAGError(
+                "HUGGINGFACEHUB_API_TOKEN is missing. Add your Hugging Face token to a .env file first."
+            )
 
-        self.llm = ChatOpenAI(model=self.chat_model, temperature=0.2)
-        self.embeddings = OpenAIEmbeddings(model=self.embedding_model)
+        self.llm = HuggingFaceEndpoint(
+            repo_id=self.text_model,
+            task="text-generation",
+            huggingfacehub_api_token=self.hf_token,
+            max_new_tokens=700,
+            temperature=0.2,
+            do_sample=False,
+            return_full_text=False,
+        )
+        self.embeddings = HuggingFaceEndpointEmbeddings(
+            model=self.embedding_model,
+            huggingfacehub_api_token=self.hf_token,
+        )
         self.splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
         self.transcripts: Dict[str, VideoTranscript] = {}
         self.indexes: Dict[str, VideoIndex] = {}
 
-        self.qa_prompt = ChatPromptTemplate.from_messages(
-            [
-                (
-                    "system",
-                    "You are a helpful YouTube video assistant. Answer only from the transcript "
-                    "context. If the answer is not in the transcript, say you do not know.",
-                ),
-                (
-                    "human",
-                    "Transcript context:\n{context}\n\nQuestion: {question}",
-                ),
-            ]
+        self.qa_prompt = PromptTemplate.from_template(
+            """You are a helpful YouTube video assistant.
+Answer only from the transcript context. If the answer is not in the transcript, say you do not know.
+
+Transcript context:
+{context}
+
+Question:
+{question}
+
+Answer:"""
         )
 
-        self.summary_prompt = ChatPromptTemplate.from_messages(
-            [
-                (
-                    "system",
-                    "You summarize YouTube videos from their transcript. Be accurate, clear, "
-                    "and do not invent details that are not present.",
-                ),
-                (
-                    "human",
-                    "Create a useful summary of this transcript section:\n\n{transcript}",
-                ),
-            ]
+        self.summary_prompt = PromptTemplate.from_template(
+            """You summarize YouTube videos from their transcript.
+Be accurate, clear, and do not invent details that are not present.
+
+Create useful notes for this transcript section:
+
+{transcript}
+
+Section notes:"""
         )
 
-        self.final_summary_prompt = ChatPromptTemplate.from_messages(
-            [
-                (
-                    "system",
-                    "Combine section notes into one final YouTube video summary. Write in a "
-                    "clear, practical style. Include the main idea, important points, and a "
-                    "short takeaway. Use markdown headings and bullets where helpful.",
-                ),
-                ("human", "Summary length: {summary_length}\n\nSection notes:\n\n{notes}"),
-            ]
+        self.final_summary_prompt = PromptTemplate.from_template(
+            """Combine these section notes into one final YouTube video summary.
+Write in a clear, practical style. Include the main idea, important points, and a short takeaway.
+Use markdown headings and bullets where helpful.
+
+Summary length: {summary_length}
+
+Section notes:
+{notes}
+
+Final summary:"""
         )
 
     def load_transcript(self, youtube_link: str, refresh: bool = False) -> VideoTranscript:

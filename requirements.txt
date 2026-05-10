@@ -6,7 +6,6 @@ youtube-transcript-api
 langchain
 langchain-community
 langchain-core
-langchain-openai
 langchain-huggingface
 langchain-text-splitters
 faiss-cpu

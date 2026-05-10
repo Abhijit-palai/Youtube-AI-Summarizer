@@ -1,6 +1,6 @@
 # YouTube Video Summarizer
 
-A complete transcript-based YouTube summarizer built with Streamlit, FastAPI, LangChain, OpenAI, FAISS, and `youtube-transcript-api`.
+A complete transcript-based YouTube summarizer built with Streamlit, FastAPI, LangChain, Hugging Face, FAISS, and `youtube-transcript-api`.
 
 Users paste a YouTube link and get a clean summary. After the summary is created, they can ask follow-up questions from the same video transcript using RAG.
 
@@ -11,6 +11,8 @@ Users paste a YouTube link and get a clean summary. After the summary is created
 - Generate short, medium, or detailed summaries
 - Watch the video inside the app
 - Ask questions from the transcript using FAISS retrieval
+- Hugging Face text-generation model for summaries and answers
+- Hugging Face embedding model for vector search
 - Optional FastAPI backend with `/summarize` and `/chat` endpoints
 - In-memory transcript and vector index cache
 
@@ -18,12 +20,12 @@ Users paste a YouTube link and get a clean summary. After the summary is created
 
 ```text
 .
-├── api.py                  # FastAPI API
-├── streamlit_app.py        # Streamlit UI
-├── youtube_rag.py          # Transcript, summary, and RAG logic
-├── requirements.txt        # Python dependencies
-├── .env.example            # Environment variable template
-└── rag_using_langchain.ipynb
+|-- api.py                  # FastAPI API
+|-- streamlit_app.py        # Streamlit UI
+|-- youtube_rag.py          # Transcript, summary, and RAG logic
+|-- requirements.txt        # Python dependencies
+|-- .env.example            # Environment variable template
+`-- rag_using_langchain.ipynb
 ```
 
 ## Setup
@@ -35,14 +37,16 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Open `.env` and add your OpenAI API key:
+Open `.env` and add your Hugging Face token:
 
 ```text
-OPENAI_API_KEY="your_openai_api_key_here"
-OPENAI_CHAT_MODEL="gpt-4o-mini"
-OPENAI_EMBEDDING_MODEL="text-embedding-3-small"
+HUGGINGFACEHUB_API_TOKEN="your_huggingface_token_here"
+HF_TEXT_MODEL="HuggingFaceH4/zephyr-7b-beta"
+HF_EMBEDDING_MODEL="sentence-transformers/all-MiniLM-L6-v2"
 YOUTUBE_LANGUAGES="en,en-US,en-GB,hi"
 ```
+
+You can create a token from your Hugging Face account settings. The token must have permission to call hosted inference providers.
 
 ## Run The Streamlit App
 
@@ -100,6 +104,6 @@ POST /chat
 ## Notes
 
 - The video must have captions or an available transcript.
-- Summary generation uses the OpenAI chat model.
-- Follow-up chat uses OpenAI embeddings and FAISS.
+- Summary generation uses a Hugging Face text-generation model.
+- Follow-up chat uses Hugging Face embeddings and FAISS.
 - Cached transcripts and vector indexes are stored in memory while the app is running.

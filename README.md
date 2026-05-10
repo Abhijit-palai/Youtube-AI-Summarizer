@@ -107,3 +107,13 @@ POST /chat
 - Summary generation uses a Hugging Face text-generation model.
 - Follow-up chat uses Hugging Face embeddings and FAISS.
 - Cached transcripts and vector indexes are stored in memory while the app is running.
+
+
+## Output Screenshot
+
+<img width="1440" height="940" alt="project_output" src="https://github.com/user-attachments/assets/78ab2186-dbe1-4446-83e7-a8bcf78afd1c" />
+
+
+
+
+

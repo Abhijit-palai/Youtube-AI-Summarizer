@@ -111,7 +111,8 @@ POST /chat
 
 ## Output Screenshot
 
-<img width="1440" height="940" alt="project_output" src="https://github.com/user-attachments/assets/78ab2186-dbe1-4446-83e7-a8bcf78afd1c" />
+<img width="1440" height="1050" alt="actual_youtube_output" src="https://github.com/user-attachments/assets/5f363137-8c98-4267-9592-d2eaa1d26a52" />
+
 
 
 
